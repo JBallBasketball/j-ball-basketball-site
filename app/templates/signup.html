@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{% block body %}
+    <div class="container py-4 py-xl-5">
+        <div class="row mb-5">
+            <div class="col-md-8 col-xl-6 text-center mx-auto">
+                <h2>{{ content.signup.heading }}</h2>
+                <p class="w-lg-50">{{ content.signup.intro }}</p>
+            </div>
+        </div>
+        <div class="row gy-4">
+            {% for tournament in content.signup.tournaments %}
+            <div class="{{ 'col-auto col-lg-5 order-first' if tournament.featured else 'col' }} order-lg-{{ loop.index }} signup-card">
+                <div class="card h-100">
+                    <img class="card-img-top w-100 d-block fit-cover" src="{{ url_for('static', filename='img/' + tournament.image) }}" alt="">
+                    <div class="card-body d-flex flex-column p-4">
+                        <h4 class="text-center card-title">{{ tournament.title }}</h4>
+                        <p class="card-text">{{ tournament.description }}</p>
+                        {% if tournament.note %}
+                        <small class="text-center flex-fill align-content-end">{{ tournament.note }}</small>
+                        {% endif %}
+                        <div class="d-flex align-items-end{% if not tournament.note %} flex-fill{% endif %}">
+                            {% if tournament.button.url %}
+                            <a class="btn btn-primary flex-grow-1" role="button" href="{{ tournament.button.url }}">{{ tournament.button.label }}</a>
+                            {% else %}
+                            <a class="btn btn-primary disabled flex-grow-1" role="button" aria-disabled="true">{{ tournament.button.label }}</a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+{% endblock %}

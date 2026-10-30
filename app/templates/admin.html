@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% from "partials/icons.html" import icon %}
+
+{% set admin_actions = [
+    {
+        "icon": "camera",
+        "title": "Update Event Photos",
+        "folder_url": event_photos_folder_url,
+        "folder_text": "Update events and their photos from",
+        "endpoint": "update-events",
+        "button": "Update Events",
+    },
+    {
+        "icon": "handshake",
+        "title": "Update Sponsors",
+        "folder_url": sponsors_folder_url,
+        "folder_text": "Update sponsors photos from",
+        "endpoint": "update-sponsors",
+        "button": "Update Sponsors",
+    },
+] %}
+
+{% block meta %}
+    <meta name="robots" content="noindex">
+{% endblock %}
+
+{% block body %}
+    {% for action in admin_actions %}
+    <section class="pt-4">
+        <div class="container">
+            <div class="text-dark bg-light border rounded border-light shadow-sm d-flex flex-column justify-content-between flex-lg-row p-4 p-md-5">
+                <div class="pb-2 pb-lg-1">
+                    <div class="d-flex align-items-xl-center">
+                        {{ icon(action.icon, style="font-size: 40px; margin-right: 16px;") }}
+                        <h2 class="fw-bold d-xl-flex mb-2">{{ action.title }}</h2>
+                    </div>
+                    <p class="mb-0">{{ action.folder_text }} <a href="{{ action.folder_url }}">this</a> Google Drive folder</p>
+                </div>
+                <div class="d-flex justify-content-lg-end align-items-lg-center my-2">
+                    <span class="spinner-border text-primary" role="status" hidden></span>
+                    <button class="btn btn-primary fs-5 ms-2 px-4 py-2" type="button" data-admin-action="{{ action.endpoint }}">{{ action.button }}</button>
+                </div>
+            </div>
+        </div>
+    </section>
+    {% endfor %}
+{% endblock %}
+
+{% block scripts %}
+    <script src="{{ url_for('static', filename='js/admin.js') }}"></script>
+{% endblock %}

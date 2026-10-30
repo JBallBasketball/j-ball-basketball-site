@@ -1,0 +1,64 @@
+# Site content. Edit the text here instead of in the HTML templates.
+# Images live in app/static/img/ — paths below are relative to that folder.
+# Text blocks starting with ">" can wrap over several lines; they are joined into one paragraph.
+
+site_name: J-Ball Basketball
+
+# Shown in the home page hero and used as the page description for search engines
+tagline: >
+  Jewish high-school non-profit basketball league on the Main Line.
+  Sponsored by AFC Fitness, Campus Apartments, and more.
+
+hero_image: pictures/home-page-photo.jpg
+
+about: >
+  J-Ball Basketball (J-Ball) is a non-profit Jewish High School Basketball League that combines players’
+  love for basketball with their Jewish identity. Now in its 8th season, J-Ball continues to connect over
+  110 young men from over a dozen schools in the Greater Philadelphia area. Hosted at the Kaiserman JCC in
+  Wynnewood, Pennsylvania, our league offers a supportive and inclusive environment where Jewish high school
+  boys can compete, develop their skills, and, most importantly, build lasting friendships. Our games are
+  played on Sunday nights from 5-8 PM (two games at the top of each hour), providing a consistent space for
+  young athletes to foster teamwork, leadership, and sportsmanship. As J-Ball continues to grow, we hope you
+  join us for another exciting season of basketball!
+
+contact:
+  email: jballbasketball@gmail.com
+  instagram: jballbasketball
+  remind_code: "@jballbas"
+  remind_number: "81010"
+
+signup:
+  heading: Current Tournaments
+  intro: "Sign up for the 2024-2025 season tournaments below:"
+
+  # Each card on the signup page, in left-to-right order.
+  #   featured: true  -> wider card, shown first on phones
+  #   note            -> optional small text above the button
+  #   button.url      -> leave out to show a greyed-out, unclickable button
+  tournaments:
+    - title: Alumni Tournament
+      image: pictures/alumni-tournament.jpg
+      description: >
+        Not in high school anymore but still want to play J-Ball? Join us for our alumni tournament on Black Friday!
+      button:
+        label: Sign Up
+        url: https://forms.gle/RfBHBjtt4LbcL8NY8
+
+    - title: Regular Season
+      featured: true
+      image: pictures/regular-season.jpg
+      description: >
+        Join us for the 9th season of J-Ball! $90 fee: includes jersey, 9 regular season games, and up to
+        4 playoff games. Expect an extra information form sent to your email a few days after you sign up.
+      note: Redirects to the JCC website
+      button:
+        label: Sign Up
+        url: https://www.phillyjcc.com/jball/
+
+    - title: Charity Tournament
+      image: pictures/charity-tournament.jpg
+      description: >
+        After a successful first charity tournament in the 2023-24 season, join us as we continue this annual
+        tournament to support the JCC and a charity of the winning team's choosing.
+      button:
+        label: Not open until December

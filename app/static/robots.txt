@@ -1,0 +1,5 @@
+User-agent: *
+Disallow: /api/
+Disallow: /admin/
+Disallow: /admin-login/
+Sitemap: https://www.jballbasketball.com/sitemap.xml

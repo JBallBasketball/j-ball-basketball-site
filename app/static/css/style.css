@@ -1,0 +1,128 @@
+/* Site styles, layered on top of Bootstrap 5 */
+
+:root,
+[data-bs-theme=light] {
+    --bs-body-font-family: ABeeZee, sans-serif;
+}
+
+/* Bold weight for the current page's nav link */
+.active {
+    font-weight: 600;
+}
+
+/* ---------- Navbar ---------- */
+
+.site-navbar {
+    border-bottom: medium solid;
+}
+
+.navbar-socials {
+    margin-right: 20px;
+}
+
+/* ---------- Icon badges (envelope / instagram / remind circles & squares) ---------- */
+
+.bs-icon {
+    --bs-icon-size: .75rem;
+    display: flex;
+    flex-shrink: 0;
+    justify-content: center;
+    align-items: center;
+    font-size: var(--bs-icon-size);
+    width: calc(var(--bs-icon-size) * 2);
+    height: calc(var(--bs-icon-size) * 2);
+    color: var(--bs-primary);
+}
+
+.bs-icon-sm { --bs-icon-size: 1rem; }
+.bs-icon-md { --bs-icon-size: 1.5rem; }
+.bs-icon-lg { --bs-icon-size: 2rem; }
+.bs-icon-xl { --bs-icon-size: 2.5rem; }
+
+.bs-icon.bs-icon-primary {
+    color: var(--bs-white);
+    background: var(--bs-primary);
+}
+
+.bs-icon.bs-icon-rounded { border-radius: .5rem; }
+.bs-icon.bs-icon-circle { border-radius: 50%; }
+
+/* ---------- Home page ---------- */
+
+.hero {
+    height: 600px;
+    background-position: center;
+    background-size: cover;
+}
+
+.hero-title-box {
+    max-width: 511px;
+    padding: 20px;
+    border-radius: 33px;
+    background-color: rgba(255, 255, 255, .85);
+}
+
+.hero-title-box h1 {
+    color: var(--bs-body-color);
+    font-family: Rubik, sans-serif;
+}
+
+.hero-title-box p {
+    font-size: 24px;
+}
+
+.about-box {
+    margin: 25px;
+    width: 1000px;
+}
+
+.sponsor-photo {
+    text-align: center;
+    align-self: center;
+}
+
+.sponsor-photo img {
+    max-width: 20em;
+    max-height: 20em;
+}
+
+/* ---------- Signup page ---------- */
+
+.signup-card {
+    min-width: 200px;
+}
+
+.signup-card .card-img-top {
+    height: 200px;
+}
+
+.fit-cover {
+    object-fit: cover;
+}
+
+/* ---------- Photos page ---------- */
+
+.event-cover {
+    height: 200px;
+    object-fit: cover;
+}
+
+/* ---------- Calendar & standings ---------- */
+
+.calendar-container {
+    margin: 40px auto;
+}
+
+.standings-loading {
+    margin: 1em;
+}
+
+.standings-table {
+    margin: 5% 10%;
+}
+
+/* ---------- Admin ---------- */
+
+.admin-login-form {
+    margin: 20px;
+}

@@ -1,0 +1,52 @@
+{% from "partials/icons.html" import icon %}
+{% set contact = content.contact %}
+<section class="position-relative py-4 py-xl-5" id="contact">
+    <div class="container position-relative">
+        <div class="row mb-3">
+            <div class="col-md-8 col-xl-6 text-center mx-auto">
+                <h2>Contact us</h2>
+                <p class="w-lg-50">If you have any questions, feel free to reach out through the following means:</p>
+            </div>
+        </div>
+        <div class="row d-flex justify-content-center">
+            <div class="col-md-6 col-lg-4 col-xl-4">
+                <div class="d-flex h-100 flex-column justify-content-center align-items-start">
+                    <div class="d-flex align-items-center p-3">
+                        <div class="bs-icon-md bs-icon-rounded bs-icon-primary bs-icon">{{ icon("envelope") }}</div>
+                        <div class="px-2">
+                            <p class="lead mb-0">Email</p>
+                            <a href="mailto:{{ contact.email }}"><p class="mb-0">{{ contact.email }}</p></a>
+                        </div>
+                    </div>
+                    <div class="d-flex align-items-center p-3">
+                        <div class="bs-icon-md bs-icon-rounded bs-icon-primary bs-icon">{{ icon("instagram") }}</div>
+                        <div class="px-2">
+                            <p class="lead mb-0">Instagram</p>
+                            <a href="https://www.instagram.com/{{ contact.instagram }}/"><p class="mb-0">@{{ contact.instagram }}</p></a>
+                        </div>
+                    </div>
+                    <div class="d-flex align-items-center p-3">
+                        <div class="bs-icon-md bs-icon-rounded bs-icon-primary bs-icon">
+                            <img class="img-fluid" src="{{ url_for('static', filename='img/logos/remind-symbol.svg') }}" alt="">
+                        </div>
+                        <div class="px-2">
+                            <p class="lead mb-0">Remind</p>
+                            <a href="sms:{{ contact.remind_number }}"><p class="mb-0">Text&nbsp;{{ contact.remind_code }} to {{ contact.remind_number }}</p></a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-5 col-xl-4">
+                <form class="p-3 p-xl-4 contact-form" action="{{ url_for('api.contact') }}" method="post">
+                    <div class="mb-3"><input class="form-control" type="text" name="name" placeholder="Name" aria-label="Name" maxlength="200" required></div>
+                    <div class="mb-3"><input class="form-control" type="email" name="email" placeholder="Email" aria-label="Email" maxlength="200" required></div>
+                    <div class="mb-3"><textarea class="form-control" name="message" rows="6" placeholder="Message" aria-label="Message" maxlength="5000" required></textarea></div>
+                    {# Spam trap: hidden from people, but bots tend to fill it in #}
+                    <input class="d-none" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+                    <div><button class="btn btn-primary w-100 d-block" type="submit">Send</button></div>
+                    <div class="contact-form-status mt-3" role="status" hidden></div>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>

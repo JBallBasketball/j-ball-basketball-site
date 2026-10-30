@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+
+{% block body %}
+    <div class="d-flex justify-content-center align-items-lg-center standings-loading" id="loading-div">
+        <p class="lead">Loading data...&nbsp;</p><span class="spinner-border spinner-border-sm" role="status"></span>
+    </div>
+    {# Filled in by standings.js from the standings Google Sheet #}
+    <div class="table-responsive standings-table">
+        <table class="table table-striped">
+            <thead>
+                <tr id="standings-header-row">
+                    <th scope="col">#</th>
+                </tr>
+            </thead>
+            <tbody id="standings-container"></tbody>
+        </table>
+    </div>
+{% endblock %}
+
+{% block scripts %}
+    <script src="{{ url_for('static', filename='js/standings.js') }}"></script>
+{% endblock %}

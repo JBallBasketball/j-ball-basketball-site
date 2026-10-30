@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% block meta %}
+    {{ super() }}
+    <script type="application/ld+json">
+        {
+            "@context": "http://schema.org",
+            "@type": "WebSite",
+            "name": "J-Ball Basketball",
+            "url": "https://jballbasketball.com"
+        }
+    </script>
+{% endblock %}
+
+{% block body %}
+    <section>
+        <div class="hero" data-parallax-bg style="background-image: url({{ url_for('static', filename='img/' + content.hero_image) }});">
+            <div class="container h-100">
+                <div class="row h-100">
+                    <div class="col-md-6 text-center text-md-start d-flex justify-content-center align-items-center justify-content-md-start justify-content-xl-center">
+                        <div class="hero-title-box">
+                            <h1 class="display-1 fw-bold">{{ content.site_name }}</h1>
+                            <p class="my-3">{{ content.tagline }}</p>
+                            <a class="btn btn-primary btn-lg me-2" role="button" href="#about-us">Learn More</a>
+                            {#- -#}
+                            <a class="btn btn-primary btn-lg me-2" role="button" href="{{ url_for('views.signup') }}">Signup</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="text-center d-flex justify-content-xl-center mt-3" id="about-us">
+        <div class="about-box">
+            <h2>About Us</h2>
+            <p>{{ content.about }}</p>
+        </div>
+    </section>
+
+    <section class="py-4 py-xl-5">
+        <div class="container">
+            <div class="row mb-3">
+                <div class="col-md-8 col-xl-6 text-center mx-auto">
+                    <h2>Thanks to our sponsors!</h2>
+                    <p class="w-lg-50">Without their support, J-Ball wouldn't be possible.</p>
+                </div>
+            </div>
+            {# Filled in by index.js from /api/get-sponsors/. no-referrer: see the note in photos.html #}
+            <div class="row gx-2 gy-2 row-cols-1 row-cols-md-2 row-cols-xl-3 justify-content-lg-center" id="sponsors-section"></div>
+            <template id="sponsor-template">
+                <div class="col sponsor-photo"><img class="img-fluid" alt="J-Ball Sponsor" referrerpolicy="no-referrer"></div>
+            </template>
+        </div>
+    </section>
+
+    {% include "partials/contact_section.html" %}
+{% endblock %}
+
+{% block scripts %}
+    <script src="{{ url_for('static', filename='js/parallax.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/contact-form.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/index.js') }}"></script>
+{% endblock %}
