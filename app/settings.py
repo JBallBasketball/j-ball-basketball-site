@@ -1,6 +1,11 @@
 from datetime import timedelta
 from os import environ
 
+# Which deployment this is. Vercel sets VERCEL_ENV to "production" for jballbasketball.com and "preview"
+# for every other deployment, including stage.jballbasketball.com. Locally it isn't set.
+ENVIRONMENT = environ.get('VERCEL_ENV', 'development')
+IS_PRODUCTION = ENVIRONMENT == 'production'
+
 # Signs the session cookie that keeps admins logged in. Must be long and random:
 # python3 -c "import secrets; print(secrets.token_hex(32))"
 SECRET_KEY = environ.get('SECRET_KEY')
@@ -16,7 +21,7 @@ SESSION_COOKIE_SAMESITE = 'Lax'
 # Only send the cookie over HTTPS on Vercel (VERCEL is set there); local development is plain HTTP
 SESSION_COOKIE_SECURE = bool(environ.get('VERCEL'))
 
-# Contact form email (Gmail account + App Password: https://myaccount.google.com/apppasswords)
+# Contact + merch form email (Gmail account + App Password: https://myaccount.google.com/apppasswords)
 MAIL_USERNAME = environ.get('MAIL_USERNAME')
 MAIL_APP_PASSWORD = environ.get('MAIL_APP_PASSWORD')
 MAIL_RECIPIENT = environ.get('MAIL_RECIPIENT', 'jballbasketball@gmail.com')

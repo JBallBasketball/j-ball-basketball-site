@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+
+{% block title %}Merch | {{ content.site_name }}{% endblock %}
+
+{% block body %}
+    {% set merch = content.merch %}
+    <div class="container py-4 py-xl-5">
+        <div class="row mb-5">
+            <div class="col-md-8 col-xl-6 text-center mx-auto">
+                <h2>{{ merch.heading }}</h2>
+                <p class="w-lg-50">{{ merch.intro }}</p>
+            </div>
+        </div>
+
+        <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 gy-4">
+            {% for item in merch["items"] %}
+            <div class="col">
+                <div class="card h-100">
+                    {% if item.image %}
+                    <img class="card-img-top w-100 d-block fit-cover merch-image" src="{{ url_for('static', filename='img/' + item.image) }}" alt="{{ item.name }}">
+                    {% else %}
+                    <div class="card-img-top merch-image merch-placeholder">
+                        <img src="{{ url_for('static', filename='img/logos/jball-logo.png') }}" alt="">
+                    </div>
+                    {% endif %}
+                    <div class="card-body d-flex flex-column p-4">
+                        <h4 class="card-title text-center">{{ item.name }}</h4>
+                        <p class="text-center fs-5 fw-semibold mb-2">{{ item.price }}</p>
+                        <p class="card-text">{{ item.description }}</p>
+                        {% if item.sizes %}
+                        <small class="text-body-secondary mb-3">Sizes: {{ item.sizes | join(", ") }}</small>
+                        {% endif %}
+                        <div class="d-flex align-items-end flex-fill">
+                            <a class="btn btn-primary flex-grow-1 merch-order-button" role="button" href="#merch-order" data-item="{{ item.name }}">Order</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <section class="row justify-content-center pt-5" id="merch-order">
+            <div class="col-md-8 col-lg-6 col-xl-5">
+                <h3 class="text-center">Order request</h3>
+                <p class="text-center">Nothing is charged here. We'll email you to confirm your order and sort out payment and pickup.</p>
+                <form class="p-3 p-xl-4 contact-form" action="{{ url_for('api.merch') }}" method="post"
+                      data-success-message="Thanks! We got your order request and will email you soon.">
+                    <div class="mb-3"><input class="form-control" type="text" name="name" placeholder="Name" aria-label="Name" maxlength="200" required></div>
+                    <div class="mb-3"><input class="form-control" type="email" name="email" placeholder="Email" aria-label="Email" maxlength="200" required></div>
+                    <div class="mb-3">
+                        <select class="form-select" name="item" id="merch-item" aria-label="Item" required>
+                            <option value="" selected disabled>Pick an item</option>
+                            {% for item in merch["items"] %}
+                            <option value="{{ item.name }}" data-sizes="{{ (item.sizes or []) | tojson | forceescape }}">{{ item.name }} ({{ item.price }})</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="row g-3 mb-3">
+                        <div class="col-8" id="merch-size-group" hidden>
+                            <select class="form-select" name="size" id="merch-size" aria-label="Size">
+                                <option value="" selected disabled>Pick a size</option>
+                            </select>
+                        </div>
+                        <div class="col">
+                            <input class="form-control" type="number" name="quantity" value="1" min="1" max="20" aria-label="Quantity" required>
+                        </div>
+                    </div>
+                    <div class="mb-3"><textarea class="form-control" name="notes" rows="3" placeholder="Notes (optional)" aria-label="Notes" maxlength="2000"></textarea></div>
+                    {# Spam trap: hidden from people, but bots tend to fill it in #}
+                    <input class="d-none" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+                    {# Cloudflare Turnstile spam check: adds a "cf-turnstile-response" field that api.py verifies #}
+                    <div class="cf-turnstile mb-3" data-sitekey="{{ config.TURNSTILE_SITE_KEY }}" data-size="flexible"></div>
+                    <div><button class="btn btn-primary w-100 d-block" type="submit">Send order request</button></div>
+                    <div class="contact-form-status mt-3" role="status" hidden></div>
+                </form>
+            </div>
+        </section>
+    </div>
+{% endblock %}
+
+{% block scripts %}
+    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+    <script src="{{ url_for('static', filename='js/contact-form.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/merch.js') }}"></script>
+{% endblock %}

@@ -62,3 +62,33 @@ signup:
         tournament to support the JCC and a charity of the winning team's choosing.
       button:
         label: Not open until December
+
+merch:
+  heading: J-Ball Merch
+  intro: >
+    Rep the league on and off the court. Pick what you want below and send an order request,
+    and we'll email you about payment and pickup.
+
+  # Each card on the merch page, in order. The order form's item list is built from these too.
+  #   image  -> optional, relative to app/static/img/. Leave out to show the J-Ball logo instead.
+  #   sizes  -> optional. Leave out for one-size items (the form then skips the size question).
+  # MOCKUP: these items and prices are placeholders until the real merch is decided.
+  items:
+    - name: J-Ball T-Shirt
+      price: $20
+      description: Soft cotton tee with the J-Ball logo on the front.
+      sizes: [Youth M, Youth L, S, M, L, XL, XXL]
+
+    - name: J-Ball Hoodie
+      price: $40
+      description: Heavyweight hoodie for cold Sunday nights at the JCC.
+      sizes: [S, M, L, XL, XXL]
+
+    - name: Shooting Shirt
+      price: $30
+      description: Lightweight warm-up shirt, the same style the teams wear before games.
+      sizes: [S, M, L, XL, XXL]
+
+    - name: J-Ball Hat
+      price: $20
+      description: Adjustable dad hat with an embroidered logo.

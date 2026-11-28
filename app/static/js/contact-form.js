@@ -1,4 +1,5 @@
-// Sends the contact form in the background and shows the result below the Send button
+// Sends any form with the "contact-form" class (contact and merch forms) in the background and shows the
+// result below the Send button. A form can set data-success-message to change the thank-you text.
 
 const CONTACT_ERROR_MESSAGE = "Sorry, your message couldn't be sent. Please email us directly.";
 
@@ -21,7 +22,7 @@ for (const form of document.querySelectorAll('.contact-form')) {
             if (!result.success) {
                 throw new Error(result.error || CONTACT_ERROR_MESSAGE);
             }
-            showContactStatus(status, 'success', "Thanks! Your message has been sent.");
+            showContactStatus(status, 'success', form.dataset.successMessage || "Thanks! Your message has been sent.");
             form.reset();
         } catch (error) {
             showContactStatus(status, 'danger', error.message || CONTACT_ERROR_MESSAGE);

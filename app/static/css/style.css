@@ -100,6 +100,31 @@
     object-fit: cover;
 }
 
+/* ---------- Merch page ---------- */
+
+.merch-image {
+    height: 220px;
+}
+
+/* Stand-in for items without a photo yet: the logo on a light background */
+.merch-placeholder {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: var(--bs-tertiary-bg);
+}
+
+.merch-placeholder img {
+    max-height: 60%;
+    opacity: .6;
+    /* The logo PNG has a white background; multiply makes the white disappear into the grey */
+    mix-blend-mode: multiply;
+}
+
+#merch-order {
+    scroll-margin-top: 20px;
+}
+
 /* ---------- Photos page ---------- */
 
 .event-cover {

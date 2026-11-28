@@ -3,16 +3,31 @@ from email.message import EmailMessage
 
 from flask import current_app
 
+SUBJECT_PREFIXES = {'preview': '[STAGING] ', 'development': '[LOCAL] '}
 
-def send_contact_email(name, email, message):
+
+def tagged_address(address, tag):
+	"""jballbasketball@gmail.com + "merch" -> jballbasketball+merch@gmail.com
+
+	Gmail delivers these to the normal inbox, but the tag lets a filter label each form's messages.
+	"""
+	local, domain = address.rsplit('@', 1)
+	return f'{local}+{tag}@{domain}'
+
+
+def send_form_email(tag, subject, body, reply_to):
+	"""Emails a form submission to MAIL_RECIPIENT, tagged with the form's name (e.g. "contact")"""
 	config = current_app.config
 
+	# Mark test submissions so they can't be mistaken for real ones in the shared inbox
+	prefix = SUBJECT_PREFIXES.get(config['ENVIRONMENT'], '')
+
 	msg = EmailMessage()
-	msg['Subject'] = f'J-Ball website message from {name}'
+	msg['Subject'] = prefix + subject
 	msg['From'] = config['MAIL_USERNAME']
-	msg['To'] = config['MAIL_RECIPIENT']
-	msg['Reply-To'] = email
-	msg.set_content(f'Name: {name}\nEmail: {email}\n\n{message}')
+	msg['To'] = tagged_address(config['MAIL_RECIPIENT'], tag)
+	msg['Reply-To'] = reply_to
+	msg.set_content(body)
 
 	with smtplib.SMTP_SSL('smtp.gmail.com', 465, timeout=10) as smtp:
 		smtp.login(config['MAIL_USERNAME'], config['MAIL_APP_PASSWORD'])

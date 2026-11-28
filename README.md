@@ -17,7 +17,7 @@ All the pages render without credentials. Without them, sponsors, photos, standi
 
 | To change… | Edit |
 | --- | --- |
-| About text, tagline, contact info, signup/tournament cards | `app/content.yaml` |
+| About text, tagline, contact info, signup/tournament cards, merch items | `app/content.yaml` |
 | Photos (logo, hero, tournament cards) | Replace files in `app/static/img/` (keep the same name, or update the path in `content.yaml`) |
 | Sponsors / event photos | Upload to the Google Drive folders, then press the buttons on `/admin/` |
 | Standings | The standings Google Sheet |
@@ -37,7 +37,7 @@ app/
   auth.py              admin login through Google sign-in
   api.py               JSON endpoints used by the page scripts + contact form
   database.py          MongoDB / Google Sheets / Google Drive access
-  mail.py              sends contact form emails through Gmail
+  mail.py              sends contact and merch form emails through Gmail
   turnstile.py         checks the contact form's Cloudflare Turnstile spam token
   templates/
     base.html          shared <head>, navbar, footer, scripts
@@ -54,7 +54,7 @@ index.py               Vercel entry point
 
 ## Contact form setup
 
-The contact form emails messages to `MAIL_RECIPIENT` through Gmail SMTP. To set it up:
+The contact form and the merch order form email submissions to `MAIL_RECIPIENT` through Gmail SMTP. Each form tags the address, so contact messages go to `jballbasketball+contact@gmail.com` and merch orders to `jballbasketball+merch@gmail.com`. Gmail delivers both to the normal inbox, but you can make a Gmail filter on `to:jballbasketball+merch@gmail.com` (or `+contact`) to label them. Set `MAIL_RECIPIENT` to the plain address, without a `+`. To set it up:
 
 1. Turn on 2-Step Verification for the sending Gmail account.
 2. Create an App Password at https://myaccount.google.com/apppasswords.
@@ -66,7 +66,7 @@ Spam is blocked two ways: a hidden "website" field that only bots fill in, and [
 2. Set its site key and secret key as `TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY` in Vercel's environment variables.
 3. For local testing, use Cloudflare's test keys from `.env.example` instead, since the real keys only work on the real domain.
 
-If the Turnstile keys are missing, the contact form rejects every message, so set them before deploying.
+If the Turnstile keys are missing, the contact and merch forms reject every message, so set them before deploying.
 
 ## Admin login setup
 

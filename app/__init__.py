@@ -3,7 +3,7 @@ from pathlib import Path
 
 import yaml
 from dotenv import load_dotenv
-from flask import Flask
+from flask import Flask, request
 from werkzeug.middleware.proxy_fix import ProxyFix
 
 CONTENT_FILE = Path(__file__).parent / 'content.yaml'
@@ -33,6 +33,15 @@ def create_app():
 			'content': load_content() if app.debug else content,
 			'current_year': datetime.date.today().year,
 		}
+
+	@app.after_request
+	def keep_out_of_search_engines(response):
+		# Staging (and local) shouldn't show up in search results at all, and neither should the admin pages.
+		# This header is what actually keeps a page out of Google; robots.txt only stops crawling, which would
+		# hide this header from Google, so robots.txt deliberately doesn't block these pages.
+		if not app.config['IS_PRODUCTION'] or request.blueprint == 'auth' or request.endpoint == 'views.admin':
+			response.headers['X-Robots-Tag'] = 'noindex, nofollow'
+		return response
 
 	from .auth import auth, oauth
 	oauth.init_app(app)

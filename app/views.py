@@ -48,6 +48,11 @@ def signup():
 	return render_template("signup.html")
 
 
+@views.route('/merch/', methods=['GET'])
+def merch():
+	return render_template("merch.html")
+
+
 @views.route('/admin/', methods=['GET'])
 @admin_required
 def admin():
