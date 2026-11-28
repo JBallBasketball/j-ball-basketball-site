@@ -4,6 +4,7 @@ from flask import Blueprint, current_app, request
 
 import app.database as database
 from app.mail import send_contact_email
+from app.turnstile import verify_turnstile
 
 api = Blueprint('api', __name__)
 
@@ -44,6 +45,15 @@ def contact():
 			or len(name) > 200 or len(message) > 5000 \
 			or "\n" in name or not EMAIL_PATTERN.fullmatch(email):
 		return {"success": False, "error": "Please fill in your name, a valid email, and a message."}, 400
+
+	# Cloudflare Turnstile adds this token to the form once it decides the visitor isn't a bot
+	try:
+		is_human = verify_turnstile(request.form.get("cf-turnstile-response"))
+	except Exception:
+		current_app.logger.exception("Failed checking Turnstile token")
+		is_human = False
+	if not is_human:
+		return {"success": False, "error": "Please complete the verification check and try again."}, 400
 
 	try:
 		send_contact_email(name, email, message)

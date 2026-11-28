@@ -43,6 +43,8 @@
                     <div class="mb-3"><textarea class="form-control" name="message" rows="6" placeholder="Message" aria-label="Message" maxlength="5000" required></textarea></div>
                     {# Spam trap: hidden from people, but bots tend to fill it in #}
                     <input class="d-none" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+                    {# Cloudflare Turnstile spam check: adds a "cf-turnstile-response" field that api.py verifies #}
+                    <div class="cf-turnstile mb-3" data-sitekey="{{ config.TURNSTILE_SITE_KEY }}" data-size="flexible"></div>
                     <div><button class="btn btn-primary w-100 d-block" type="submit">Send</button></div>
                     <div class="contact-form-status mt-3" role="status" hidden></div>
                 </form>
@@ -50,3 +52,4 @@
         </div>
     </div>
 </section>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>

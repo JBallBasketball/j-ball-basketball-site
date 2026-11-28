@@ -27,6 +27,8 @@ for (const form of document.querySelectorAll('.contact-form')) {
             showContactStatus(status, 'danger', error.message || CONTACT_ERROR_MESSAGE);
         } finally {
             button.disabled = false;
+            // Each Turnstile token only works once, so get a fresh one for the next message
+            window.turnstile?.reset();
         }
     });
 }

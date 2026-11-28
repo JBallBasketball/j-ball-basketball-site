@@ -37,6 +37,7 @@ app/
   api.py               JSON endpoints used by the page scripts + contact form
   database.py          MongoDB / Google Sheets / Google Drive access
   mail.py              sends contact form emails through Gmail
+  turnstile.py         checks the contact form's Cloudflare Turnstile spam token
   templates/
     base.html          shared <head>, navbar, footer, scripts
     partials/          navbar, footer, contact section, icons, analytics
@@ -57,3 +58,11 @@ The contact form emails messages to `MAIL_RECIPIENT` through Gmail SMTP. To set 
 1. Turn on 2-Step Verification for the sending Gmail account.
 2. Create an App Password at https://myaccount.google.com/apppasswords.
 3. Set `MAIL_USERNAME`, `MAIL_APP_PASSWORD`, and optionally `MAIL_RECIPIENT` in Vercel's environment variables (and in `.env` for local testing).
+
+Spam is blocked two ways: a hidden "website" field that only bots fill in, and [Cloudflare Turnstile](https://developers.cloudflare.com/turnstile/), which checks each visitor (usually without them noticing) before the message is sent. To set up Turnstile:
+
+1. In the [Cloudflare dashboard](https://dash.cloudflare.com/?to=/:account/turnstile), add a Turnstile widget with the hostnames `jballbasketball.com` and `www.jballbasketball.com`, in Managed mode.
+2. Set its site key and secret key as `TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY` in Vercel's environment variables.
+3. For local testing, use Cloudflare's test keys from `.env.example` instead, since the real keys only work on the real domain.
+
+If the Turnstile keys are missing, the contact form rejects every message, so set them before deploying.
