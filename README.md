@@ -33,7 +33,8 @@ All the pages render without credentials. Without them, sponsors, photos, standi
 app/
   __init__.py          app factory; makes content.yaml available to every template as `content`
   content.yaml         editable site text
-  views.py             page routes + admin login
+  views.py             page routes
+  auth.py              admin login through Google sign-in
   api.py               JSON endpoints used by the page scripts + contact form
   database.py          MongoDB / Google Sheets / Google Drive access
   mail.py              sends contact form emails through Gmail
@@ -66,3 +67,17 @@ Spam is blocked two ways: a hidden "website" field that only bots fill in, and [
 3. For local testing, use Cloudflare's test keys from `.env.example` instead, since the real keys only work on the real domain.
 
 If the Turnstile keys are missing, the contact form rejects every message, so set them before deploying.
+
+## Admin login setup
+
+Admins sign in at `/admin-login/` with their Google account. Only the accounts listed in `ADMIN_EMAILS` get in, and a login lasts 8 hours. To set it up:
+
+1. In the [Google Cloud console](https://console.cloud.google.com/auth/clients), in the same project as the service account, set up the OAuth consent screen (External, with just your app name and a support email), then create an OAuth client of type **Web application**.
+2. Add these **Authorized redirect URIs**:
+   - `https://jballbasketball.com/admin-login/callback/`
+   - `https://www.jballbasketball.com/admin-login/callback/`
+   - `http://127.0.0.1:5000/admin-login/callback/` (for local testing)
+3. Set `GOOGLE_OAUTH_CLIENT_ID`, `GOOGLE_OAUTH_CLIENT_SECRET`, and `ADMIN_EMAILS` (comma separated) in Vercel's environment variables and in `.env`.
+4. Make sure `SECRET_KEY` is long and random (`python3 -c "import secrets; print(secrets.token_hex(32))"`), since it signs the login cookie. Changing it logs every admin out.
+
+To remove an admin, take their email out of `ADMIN_EMAILS` and redeploy. Their login stops working right away.

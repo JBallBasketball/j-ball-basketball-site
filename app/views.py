@@ -1,11 +1,8 @@
 import os
 
-from flask import Blueprint, render_template, send_from_directory, redirect, request, url_for, current_app
+from flask import Blueprint, render_template, send_from_directory, redirect, request, current_app
 
-import app.database as database
-
-failed_login_attempts = {}
-banned_ips = []
+from app.auth import admin_required, current_admin
 
 views = Blueprint('views', __name__)
 
@@ -52,42 +49,12 @@ def signup():
 
 
 @views.route('/admin/', methods=['GET'])
+@admin_required
 def admin():
-	if ("auth" in request.args) and database.validate_temp_cred(request.remote_addr, request.args.get("auth")):
-		drive_folder_url = "https://drive.google.com/drive/folders/"
-		return render_template(
-			"admin.html",
-			event_photos_folder_url=drive_folder_url + os.environ["EVENT_PHOTOS_FOLDER_ID"],
-			sponsors_folder_url=drive_folder_url + os.environ["SPONSORS_FOLDER_ID"],
-		)
-	return redirect(url_for("views.admin_login"))
-
-
-@views.route('/admin-login/', methods=['GET'])
-def admin_login():
-	return render_template("admin-login.html")
-
-
-@views.route('/admin-login/', methods=['POST'])
-def admin_login_post():
-	ip = request.remote_addr
-
-	if ip in banned_ips:
-		return redirect(url_for("views.admin_login"))
-
-	username = request.form.get("username")
-	password = request.form.get("password")
-
-	valid_account_creds = [tuple(login.split(":")) for login in os.environ["ADMIN_LOGINS"].split(",")]
-	if (username, password) in valid_account_creds:
-		auth_code = database.add_temp_cred(ip)
-		return redirect(url_for("views.admin", auth=auth_code))
-
-	if ip not in failed_login_attempts:
-		failed_login_attempts[ip] = 0
-	failed_login_attempts[ip] += 1
-
-	if failed_login_attempts[ip] > 20:
-		banned_ips.append(ip)
-
-	return redirect(url_for("views.admin_login"))
+	drive_folder_url = "https://drive.google.com/drive/folders/"
+	return render_template(
+		"admin.html",
+		admin_email=current_admin(),
+		event_photos_folder_url=drive_folder_url + os.environ["EVENT_PHOTOS_FOLDER_ID"],
+		sponsors_folder_url=drive_folder_url + os.environ["SPONSORS_FOLDER_ID"],
+	)

@@ -25,6 +25,14 @@
 {% endblock %}
 
 {% block body %}
+    <section class="pt-4">
+        <div class="container d-flex flex-wrap justify-content-end align-items-center gap-3">
+            <span class="text-muted">Signed in as {{ admin_email }}</span>
+            <form method="post" action="{{ url_for('auth.logout') }}">
+                <button class="btn btn-outline-secondary btn-sm" type="submit">Log out</button>
+            </form>
+        </div>
+    </section>
     {% for action in admin_actions %}
     <section class="pt-4">
         <div class="container">

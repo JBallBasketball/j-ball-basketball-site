@@ -1,12 +1,8 @@
-import datetime
 import json
 import os
 from functools import cache
 
 import gspread
-import pyotp
-import requests as req
-from bson import CodecOptions
 from google.oauth2 import service_account as google_service_account
 from googleapiclient.discovery import build
 from gspread.utils import ValueRenderOption
@@ -42,39 +38,6 @@ def _db():
 	uri = f"mongodb+srv://jballbasketball:{mongodb_password}@jball.xrazc.mongodb.net/?retryWrites=true&w=majority&appName=JBall"
 	client = MongoClient(uri, server_api=ServerApi('1'))
 	return client.jball
-
-
-def _valid_temp_creds():
-	return _db().get_collection("validTempCreds", codec_options=CodecOptions(tz_aware=True))
-
-
-def add_temp_cred(ip):
-	auth_code = pyotp.random_base32()
-
-	ip_geolocation_data = req.get(f"https://api.iplocation.net/?ip={ip}").json()
-
-	_valid_temp_creds().insert_one({
-		"ip": ip,
-		"auth_code": auth_code,
-		"timestamp": datetime.datetime.now(tz=datetime.timezone.utc),
-		"location_code": ip_geolocation_data["country_code2"]
-	})
-
-	return auth_code
-
-
-def validate_temp_cred(ip, auth_code):
-	credential_timestamps = sorted(
-		[datetime.datetime.now(tz=datetime.timezone.utc) - temp_cred["timestamp"]
-		 for temp_cred in
-		 _valid_temp_creds().find({
-			 "ip": ip,
-			 "auth_code": auth_code
-		 })]
-	)
-
-	creds_valid = credential_timestamps and credential_timestamps[0] < datetime.timedelta(hours=1)
-	return creds_valid
 
 
 def get_standings_headers():

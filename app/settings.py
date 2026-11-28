@@ -1,6 +1,20 @@
+from datetime import timedelta
 from os import environ
 
+# Signs the session cookie that keeps admins logged in. Must be long and random:
+# python3 -c "import secrets; print(secrets.token_hex(32))"
 SECRET_KEY = environ.get('SECRET_KEY')
+
+# Admin login: Google sign-in, only for the comma separated accounts in ADMIN_EMAILS
+GOOGLE_CLIENT_ID = environ.get('GOOGLE_OAUTH_CLIENT_ID')
+GOOGLE_CLIENT_SECRET = environ.get('GOOGLE_OAUTH_CLIENT_SECRET')
+ADMIN_EMAILS = environ.get('ADMIN_EMAILS', '')
+PERMANENT_SESSION_LIFETIME = timedelta(hours=8)
+# Lax: the browser won't send the cookie with POSTs from other sites, which stops them from
+# pressing the admin buttons on a signed-in admin's behalf
+SESSION_COOKIE_SAMESITE = 'Lax'
+# Only send the cookie over HTTPS on Vercel (VERCEL is set there); local development is plain HTTP
+SESSION_COOKIE_SECURE = bool(environ.get('VERCEL'))
 
 # Contact form email (Gmail account + App Password: https://myaccount.google.com/apppasswords)
 MAIL_USERNAME = environ.get('MAIL_USERNAME')

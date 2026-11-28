@@ -18,10 +18,10 @@
                     <div class="card mb-5">
                         <div class="card-body d-flex flex-column align-items-center">
                             <div class="bs-icon-xl bs-icon-circle bs-icon-primary my-4 bs-icon">{{ icon("person") }}</div>
+                            {% if error %}<div class="alert alert-danger w-100" role="alert">{{ error }}</div>{% endif %}
+                            {# Sends the admin to Google; auth.py checks their account when Google sends them back #}
                             <form class="text-center admin-login-form" method="post">
-                                <div class="mb-3"><input class="form-control" type="text" name="username" placeholder="Username" aria-label="Username" required></div>
-                                <div class="mb-3"><input class="form-control" type="password" name="password" placeholder="Password" aria-label="Password" required></div>
-                                <div class="mb-3"><button class="btn btn-primary w-100 d-block" type="submit">Login</button></div>
+                                <button class="btn btn-primary w-100 d-block" type="submit">Sign in with Google</button>
                             </form>
                         </div>
                     </div>

@@ -3,6 +3,7 @@ import re
 from flask import Blueprint, current_app, request
 
 import app.database as database
+from app.auth import admin_required
 from app.mail import send_contact_email
 from app.turnstile import verify_turnstile
 
@@ -65,43 +66,14 @@ def contact():
 
 
 @api.route("/update-events/", methods=['POST'])
+@admin_required
 def update_events():
-	if "auth" not in request.args:
-		print("Unauthorized event post attempt: No auth param!")
-		return {"success": False}, 401
-
-	if not database.validate_temp_cred(request.remote_addr, request.args.get("auth")):  # 1 hour
-		print("Unauthorized event post attempt: Invalid auth param!")
-		return {"success": False}, 401
-
 	database.update_events()
-
 	return {"success": True}, 200
 
 
 @api.route("/update-sponsors/", methods=['POST'])
+@admin_required
 def update_sponsors():
-	if "auth" not in request.args:
-		print("Unauthorized event post attempt: No auth param!")
-		return {"success": False}, 401
-
-	if not database.validate_temp_cred(request.remote_addr, request.args.get("auth")):  # 1 hour
-		print("Unauthorized event post attempt: Invalid auth param!")
-		return {"success": False}, 401
-
 	database.update_sponsors()
-
-	return {"success": True}, 200
-
-
-@api.route("/check-login-validity/", methods=['GET'])
-def check_login_validity():
-	if "auth" not in request.args:
-		print("Unauthorized event post attempt: No auth param!")
-		return {"success": False}, 400
-
-	if not database.validate_temp_cred(request.remote_addr, request.args.get("auth")):  # 1 hour
-		print("Unauthorized event post attempt: Invalid auth param!")
-		return {"success": False}, 401
-
 	return {"success": True}, 200
