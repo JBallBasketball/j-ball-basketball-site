@@ -2,4 +2,4 @@ User-agent: *
 Disallow: /api/
 # The admin pages aren't blocked here on purpose: they send an "X-Robots-Tag: noindex" header instead,
 # and Google can only see that header if it's allowed to crawl them (see app/__init__.py)
-Sitemap: https://www.jballbasketball.com/sitemap.xml
+Sitemap: https://jballbasketball.com/sitemap.xml
