@@ -30,7 +30,7 @@ Most of the site is edited on the admin page (`/admin/`), which has a tab per pa
 | Navbar links | `app/templates/partials/navbar.html` |
 | Footer | `app/templates/partials/footer.html` |
 | Page layout / markup | `app/templates/<page>.html` (they all extend `base.html`) |
-| Styles | `app/static/css/style.css` (on top of Bootstrap 5) |
+| Styles | `public/static/css/style.css` (on top of Bootstrap 5) |
 
 ### How admin-edited content works
 
@@ -69,14 +69,21 @@ app/
     base.html          shared <head>, navbar, footer, scripts
     partials/          navbar, footer, contact section, icons, analytics, admin form fields
     *.html             one template per page
+public/                served by Vercel's CDN without running Flask (Flask serves it in local development)
   static/
     css/style.css
     js/                one small script per page feature (admin-editor.js runs the admin content editor)
     img/
-    robots.txt, sitemap.xml
-main.py                local entry point
-index.py               Vercel entry point
+  robots.txt, sitemap.xml
+main.py                entry point: Vercel finds the `app` here, and `python main.py` runs it locally
+.python-version        Python version Vercel uses
 ```
+
+## Deployment
+
+Vercel detects the Flask app on its own (no `vercel.json` needed): it runs `app` from `main.py` as one function and
+installs `requirements.txt`. Everything in `public/` is served from Vercel's CDN before a request reaches Flask,
+which is why the static files live in `public/static/` instead of Flask's usual `app/static/`.
 
 ## Contact form setup
 

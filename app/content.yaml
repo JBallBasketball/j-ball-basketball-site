@@ -2,7 +2,7 @@
 # take precedence. A section uses these defaults until someone saves it, or after "Reset to defaults".
 # Every field here also has to be in app/content_schema.py, which defines the admin form and its validation.
 #
-# Images: paths are relative to app/static/img/. Images uploaded in the admin page are full URLs instead.
+# Images: paths are relative to public/static/img/. Images uploaded in the admin page are full URLs instead.
 # Text blocks starting with ">" can wrap over several lines; they are joined into one paragraph.
 # Fields marked as Markdown in content_schema.py can use **bold**, [links](https://...), and blank lines
 # (use "|" instead of ">" to keep those).

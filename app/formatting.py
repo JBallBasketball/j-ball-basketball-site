@@ -21,7 +21,7 @@ def render_markdown(text):
 
 
 def image_url(path):
-	"""Uploaded images are full URLs; the defaults in content.yaml are paths in static/img/"""
+	"""Uploaded images are full URLs; the defaults in content.yaml are paths in public/static/img/"""
 	if not path:
 		return ''
 	if path.startswith('https://'):

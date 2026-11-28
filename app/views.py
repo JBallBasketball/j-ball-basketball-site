@@ -1,12 +1,15 @@
-from flask import Blueprint, render_template, send_from_directory, redirect, request, current_app
+from flask import Blueprint, render_template, send_from_directory, redirect, request
+
+from app import PUBLIC_DIR
 
 views = Blueprint('views', __name__)
 
 
+# On Vercel the CDN serves these from public/ before a request reaches Flask; this is for local development
 @views.route('/sitemap.xml')
 @views.route('/robots.txt')
 def sitemap_and_robots():
-	return send_from_directory(current_app.static_folder, request.path[1:])
+	return send_from_directory(PUBLIC_DIR, request.path[1:])
 
 
 @views.route("/<path:path>.html/", methods=['GET'])

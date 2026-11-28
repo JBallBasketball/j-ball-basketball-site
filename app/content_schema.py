@@ -6,12 +6,12 @@ it in a template as content.<section>.<key>.
 """
 import re
 from dataclasses import dataclass
-from pathlib import Path
-
-STATIC_IMG_DIR = Path(__file__).parent / 'static' / 'img'
 
 # Images uploaded from the admin page live in Vercel Blob
 BLOB_URL_PATTERN = re.compile(r'https://[a-z0-9]+\.public\.blob\.vercel-storage\.com/[\w./-]+')
+# A default image from content.yaml: a path inside public/static/img/. Checked by its shape rather than on disk,
+# since on Vercel public/ is served by the CDN and isn't part of the Flask function.
+STATIC_IMAGE_PATTERN = re.compile(r'[\w-]+(/[\w-]+)*\.(jpe?g|png|webp|gif|svg)')
 EMAIL_PATTERN = re.compile(r'[^@\s]+@[^@\s]+\.[^@\s]+')
 GOOGLE_ID_PATTERN = re.compile(r'[\w-]{10,}')
 # Pulls the ID out of a pasted link like https://docs.google.com/spreadsheets/d/<id>/edit or .../folders/<id>
@@ -200,11 +200,7 @@ def _clean_value(field, value, path, errors):
 
 
 def _is_valid_image(value):
-	if BLOB_URL_PATTERN.fullmatch(value):
-		return True
-	# A default image from content.yaml
-	path = (STATIC_IMG_DIR / value).resolve()
-	return path.is_relative_to(STATIC_IMG_DIR.resolve()) and path.is_file()
+	return bool(BLOB_URL_PATTERN.fullmatch(value) or STATIC_IMAGE_PATTERN.fullmatch(value))
 
 
 def _clean_fields(fields, data, prefix, errors):

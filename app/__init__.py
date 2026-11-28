@@ -1,12 +1,18 @@
 import datetime
+from pathlib import Path
 
 from dotenv import load_dotenv
 from flask import Flask, request
 from werkzeug.middleware.proxy_fix import ProxyFix
 
+# Files Vercel serves straight from its CDN, without running Flask (see README: Deployment)
+PUBLIC_DIR = Path(__file__).parent.parent / 'public'
+
 
 def create_app():
-	app = Flask(__name__)
+	# Static files live in public/static/ so Vercel's CDN serves /static/... directly. Flask only serves them in
+	# local development, and url_for('static', ...) still builds the same /static/... URLs either way.
+	app = Flask(__name__, static_folder=PUBLIC_DIR / 'static')
 
 	load_dotenv()
 	app.config.from_pyfile('settings.py')
