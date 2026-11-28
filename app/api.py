@@ -10,6 +10,8 @@ from app.turnstile import verify_turnstile
 api = Blueprint('api', __name__)
 
 EMAIL_PATTERN = re.compile(r'[^@\s]+@[^@\s]+\.[^@\s]+')
+# Most item lines one merch order request can have
+MAX_ORDER_LINES = 10
 
 
 @api.route('/standings-headers/')
@@ -95,23 +97,35 @@ def merch():
 	def build_email():
 		name, email = _require_sender()
 		items = {item['name']: item for item in get_content()['merch']['items']}
-		item = items.get(request.form.get("item", ""))
-		size = request.form.get("size", "")
-		quantity = request.form.get("quantity", "")
+		# Each line of the form sends one item, size, and quantity, in order (size is "" for one-size items)
+		names = request.form.getlist("item")
+		sizes = request.form.getlist("size")
+		quantities = request.form.getlist("quantity")
 		notes = request.form.get("notes", "").strip()
 
-		if item is None:
+		if not names or not len(names) == len(sizes) == len(quantities):
 			raise FormError("Please pick an item.")
-		if item.get('sizes') and size not in item['sizes']:
-			raise FormError(f"Please pick a size for the {item['name']}.")
-		if not quantity.isdigit() or not 1 <= int(quantity) <= 20:
-			raise FormError("Please enter a quantity from 1 to 20.")
+		if len(names) > MAX_ORDER_LINES:
+			raise FormError(f"Please order at most {MAX_ORDER_LINES} different items per request.")
 		if len(notes) > 2000:
 			raise FormError("Please keep notes under 2000 characters.")
 
-		size_line = f"Size: {size}\n" if item.get('sizes') else ""
-		body = (f"Name: {name}\nEmail: {email}\n\nItem: {item['name']}\n{size_line}Quantity: {quantity}\n"
-				f"\nNotes:\n{notes or '(none)'}")
+		lines = []
+		for number, (item_name, size, quantity) in enumerate(zip(names, sizes, quantities), 1):
+			# Only number the error when there's more than one line to tell apart
+			where = f" (item {number})" if len(names) > 1 else ""
+			item = items.get(item_name)
+			if item is None:
+				raise FormError(f"Please pick an item{where}.")
+			if item.get('sizes') and size not in item['sizes']:
+				raise FormError(f"Please pick a size for the {item['name']}{where}.")
+			if not quantity.isdigit() or not 1 <= int(quantity) <= 20:
+				raise FormError(f"Please enter a quantity from 1 to 20{where}.")
+			size_text = f", size {size}" if item.get('sizes') else ""
+			lines.append(f"- {item['name']}{size_text}: {int(quantity)} x {item['price']}")
+
+		body = (f"Name: {name}\nEmail: {email}\n\nItems:\n" + "\n".join(lines) +
+				f"\n\nNotes:\n{notes or '(none)'}")
 		return "merch", f"Merch order request from {name}", body, email
 
 	return _handle_form(build_email)

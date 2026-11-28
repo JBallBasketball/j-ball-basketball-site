@@ -1,6 +1,7 @@
 from flask import Blueprint, render_template, send_from_directory, redirect, request
 
 from app import PUBLIC_DIR
+from app.api import MAX_ORDER_LINES
 
 views = Blueprint('views', __name__)
 
@@ -49,5 +50,5 @@ def signup():
 
 @views.route('/merch/', methods=['GET'])
 def merch():
-	return render_template("merch.html")
+	return render_template("merch.html", max_order_lines=MAX_ORDER_LINES)
 

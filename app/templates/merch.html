@@ -50,23 +50,35 @@
                       data-success-message="{{ merch.success_message }}">
                     <div class="mb-3"><input class="form-control" type="text" name="name" placeholder="Name" aria-label="Name" maxlength="200" required></div>
                     <div class="mb-3"><input class="form-control" type="email" name="email" placeholder="Email" aria-label="Email" maxlength="200" required></div>
-                    <div class="mb-3">
-                        <select class="form-select" name="item" id="merch-item" aria-label="Item" required>
-                            <option value="" selected disabled>Pick an item</option>
-                            {% for item in merch["items"] %}
-                            <option value="{{ item.name }}" data-sizes="{{ (item.sizes or []) | tojson | forceescape }}">{{ item.name }} ({{ item.price }})</option>
-                            {% endfor %}
-                        </select>
+                    {# One line per item ordered. merch.js copies the first line for "Add another item". Every line
+                       sends item, size, and quantity (size is "" for one-size items), so api.py can pair them up
+                       by position. That's why the placeholders aren't disabled: a select showing a disabled
+                       option is left out of the form data entirely. #}
+                    <div id="merch-lines" data-max-lines="{{ max_order_lines }}">
+                        <div class="merch-line mb-3">
+                            <div class="d-flex gap-2 mb-2">
+                                <select class="form-select merch-item" name="item" aria-label="Item" required>
+                                    <option value="" selected>Pick an item</option>
+                                    {% for item in merch["items"] %}
+                                    <option value="{{ item.name }}" data-sizes="{{ (item.sizes or []) | tojson | forceescape }}">{{ item.name }} ({{ item.price }})</option>
+                                    {% endfor %}
+                                </select>
+                                <button class="btn btn-outline-secondary merch-remove-line" type="button" aria-label="Remove item" hidden>&times;</button>
+                            </div>
+                            <div class="row g-2">
+                                <div class="col-8 merch-size-group" hidden>
+                                    <select class="form-select merch-size" name="size" aria-label="Size">
+                                        <option value="" selected>Pick a size</option>
+                                    </select>
+                                </div>
+                                <div class="col">
+                                    <input class="form-control" type="number" name="quantity" value="1" min="1" max="20" aria-label="Quantity" required>
+                                </div>
+                            </div>
+                        </div>
                     </div>
-                    <div class="row g-3 mb-3">
-                        <div class="col-8" id="merch-size-group" hidden>
-                            <select class="form-select" name="size" id="merch-size" aria-label="Size">
-                                <option value="" selected disabled>Pick a size</option>
-                            </select>
-                        </div>
-                        <div class="col">
-                            <input class="form-control" type="number" name="quantity" value="1" min="1" max="20" aria-label="Quantity" required>
-                        </div>
+                    <div class="mb-3">
+                        <button class="btn btn-link px-0" type="button" id="merch-add-line">+ Add another item</button>
                     </div>
                     <div class="mb-3"><textarea class="form-control" name="notes" rows="3" placeholder="Notes (optional)" aria-label="Notes" maxlength="2000"></textarea></div>
                     {# Spam trap: hidden from people, but bots tend to fill it in #}
