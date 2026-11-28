@@ -66,13 +66,16 @@
                                 <button class="btn btn-outline-secondary merch-remove-line" type="button" aria-label="Remove item" hidden>&times;</button>
                             </div>
                             <div class="row g-2">
-                                <div class="col-8 merch-size-group" hidden>
+                                <div class="col-7 merch-size-group" hidden>
                                     <select class="form-select merch-size" name="size" aria-label="Size">
                                         <option value="" selected>Pick a size</option>
                                     </select>
                                 </div>
                                 <div class="col">
-                                    <input class="form-control" type="number" name="quantity" value="1" min="1" max="20" aria-label="Quantity" required>
+                                    <div class="input-group">
+                                        <span class="input-group-text" aria-hidden="true">Qty</span>
+                                        <input class="form-control" type="number" name="quantity" value="1" min="1" max="20" aria-label="Quantity" required>
+                                    </div>
                                 </div>
                             </div>
                         </div>
