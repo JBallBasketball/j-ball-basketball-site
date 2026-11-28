@@ -1,48 +1,57 @@
-# Site content. Edit the text here instead of in the HTML templates.
-# Images live in app/static/img/ — paths below are relative to that folder.
+# Default site content. Admins edit all of this on the /admin/ page, and their saved changes (in MongoDB)
+# take precedence. A section uses these defaults until someone saves it, or after "Reset to defaults".
+# Every field here also has to be in app/content_schema.py, which defines the admin form and its validation.
+#
+# Images: paths are relative to app/static/img/. Images uploaded in the admin page are full URLs instead.
 # Text blocks starting with ">" can wrap over several lines; they are joined into one paragraph.
+# Fields marked as Markdown in content_schema.py can use **bold**, [links](https://...), and blank lines
+# (use "|" instead of ">" to keep those).
 
-site_name: J-Ball Basketball
+home:
+  site_name: J-Ball Basketball
 
-# Shown in the home page hero and used as the page description for search engines
-tagline: >
-  Jewish high-school non-profit basketball league on the Main Line.
-  Sponsored by AFC Fitness, Campus Apartments, and more.
+  # Shown in the home page hero and used as the page description for search engines
+  tagline: >
+    Jewish high-school non-profit basketball league on the Main Line.
+    Sponsored by AFC Fitness, Campus Apartments, and more.
 
-hero_image: pictures/home-page-photo.jpg
+  hero_image: pictures/home-page-photo.jpg
 
-about: >
-  J-Ball Basketball (J-Ball) is a non-profit Jewish High School Basketball League that combines players’
-  love for basketball with their Jewish identity. Now in its 8th season, J-Ball continues to connect over
-  110 young men from over a dozen schools in the Greater Philadelphia area. Hosted at the Kaiserman JCC in
-  Wynnewood, Pennsylvania, our league offers a supportive and inclusive environment where Jewish high school
-  boys can compete, develop their skills, and, most importantly, build lasting friendships. Our games are
-  played on Sunday nights from 5-8 PM (two games at the top of each hour), providing a consistent space for
-  young athletes to foster teamwork, leadership, and sportsmanship. As J-Ball continues to grow, we hope you
-  join us for another exciting season of basketball!
+  about_heading: About Us
+  about: >
+    J-Ball Basketball (J-Ball) is a non-profit Jewish High School Basketball League that combines players’
+    love for basketball with their Jewish identity. Now in its 8th season, J-Ball continues to connect over
+    110 young men from over a dozen schools in the Greater Philadelphia area. Hosted at the Kaiserman JCC in
+    Wynnewood, Pennsylvania, our league offers a supportive and inclusive environment where Jewish high school
+    boys can compete, develop their skills, and, most importantly, build lasting friendships. Our games are
+    played on Sunday nights from 5-8 PM (two games at the top of each hour), providing a consistent space for
+    young athletes to foster teamwork, leadership, and sportsmanship. As J-Ball continues to grow, we hope you
+    join us for another exciting season of basketball!
 
-contact:
-  email: jballbasketball@gmail.com
-  instagram: jballbasketball
-  remind_code: "@jballbas"
-  remind_number: "81010"
+  sponsors_heading: Thanks to our sponsors!
+  sponsors_intro: Without their support, J-Ball wouldn't be possible.
+
+photos:
+  heading: Event Photos
+  intro: See the highlights from previous J-Ball events!
+  empty_message: No photos yet, check back later!
 
 signup:
   heading: Current Tournaments
   intro: "Sign up for the 2024-2025 season tournaments below:"
+  empty_message: No tournaments are open right now. Check back soon!
 
   # Each card on the signup page, in left-to-right order.
   #   featured: true  -> wider card, shown first on phones
   #   note            -> optional small text above the button
-  #   button.url      -> leave out to show a greyed-out, unclickable button
+  #   button_url      -> leave empty to show a greyed-out, unclickable button
   tournaments:
     - title: Alumni Tournament
       image: pictures/alumni-tournament.jpg
       description: >
         Not in high school anymore but still want to play J-Ball? Join us for our alumni tournament on Black Friday!
-      button:
-        label: Sign Up
-        url: https://forms.gle/V2BqMuZBscfnmYyW9
+      button_label: Sign Up
+      button_url: https://forms.gle/V2BqMuZBscfnmYyW9
 
     - title: Regular Season
       featured: true
@@ -51,26 +60,25 @@ signup:
         Join us for the 9th season of J-Ball! $90 fee: includes jersey, 9 regular season games, and up to
         4 playoff games. Expect an extra information form sent to your email a few days after you sign up.
       note: Redirects to the JCC website
-      button:
-        label: Sign Up
-        url: https://www.phillyjcc.com/jball/
+      button_label: Sign Up
+      button_url: https://www.phillyjcc.com/jball/
 
     - title: Charity Tournament
       image: pictures/charity-tournament.jpg
       description: >
         After a successful first charity tournament in the 2023-24 season, join us as we continue this annual
         tournament to support the JCC and a charity of the winning team's choosing.
-      button:
-        label: Not open until December
+      button_label: Not open until December
 
 merch:
   heading: J-Ball Merch
   intro: >
     Rep the league on and off the court. Pick what you want below and send an order request,
     and we'll email you about payment and pickup.
+  empty_message: No merch is available right now. Check back soon!
 
   # Each card on the merch page, in order. The order form's item list is built from these too.
-  #   image  -> optional, relative to app/static/img/. Leave out to show the J-Ball logo instead.
+  #   image  -> optional. Leave out to show the J-Ball logo instead.
   #   sizes  -> optional. Leave out for one-size items (the form then skips the size question).
   # MOCKUP: these items and prices are placeholders until the real merch is decided.
   items:
@@ -92,3 +100,24 @@ merch:
     - name: J-Ball Hat
       price: $20
       description: Adjustable dad hat with an embroidered logo.
+
+  order_heading: Order request
+  order_intro: We'll email you to confirm your order and sort out payment and pickup.
+  success_message: Thanks! We got your order request and will email you soon.
+
+contact:
+  heading: Contact us
+  intro: "If you have any questions, feel free to reach out through the following means:"
+  email: jballbasketball@gmail.com
+  instagram: jballbasketball
+  remind_code: "@jballbas"
+  remind_number: "81010"
+  success_message: Thanks! Your message has been sent.
+
+# Empty values fall back to the matching environment variable (see content.py)
+settings:
+  calendar_id: 83a5402b35c85f1fb47a597373e1bbac4d77ca93a679fbfc00cba9f7bd65e0a7@group.calendar.google.com
+  standings_sheet: 1Fz02ntmQ7oQdZPYXKBAR0wgjYWlAsw8qtnrAuO5A7Dk
+  event_photos_folder: ""    # EVENT_PHOTOS_FOLDER_ID
+  sponsors_folder: ""        # SPONSORS_FOLDER_ID
+  mail_recipient: ""         # MAIL_RECIPIENT

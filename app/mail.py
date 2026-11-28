@@ -3,6 +3,8 @@ from email.message import EmailMessage
 
 from flask import current_app
 
+from app.content import get_content
+
 SUBJECT_PREFIXES = {'preview': '[STAGING] ', 'development': '[LOCAL] '}
 
 
@@ -16,8 +18,12 @@ def tagged_address(address, tag):
 
 
 def send_form_email(tag, subject, body, reply_to):
-	"""Emails a form submission to MAIL_RECIPIENT, tagged with the form's name (e.g. "contact")"""
+	"""Emails a form submission to the recipient on the admin Settings tab, tagged with the form's name
+	(e.g. "contact")"""
 	config = current_app.config
+	content = get_content()
+	# Falls back to the public email if neither the setting nor MAIL_RECIPIENT is set
+	recipient = content['settings']['mail_recipient'] or content['contact']['email']
 
 	# Mark test submissions so they can't be mistaken for real ones in the shared inbox
 	prefix = SUBJECT_PREFIXES.get(config['ENVIRONMENT'], '')
@@ -25,7 +31,7 @@ def send_form_email(tag, subject, body, reply_to):
 	msg = EmailMessage()
 	msg['Subject'] = prefix + subject
 	msg['From'] = config['MAIL_USERNAME']
-	msg['To'] = tagged_address(config['MAIL_RECIPIENT'], tag)
+	msg['To'] = tagged_address(recipient, tag)
 	msg['Reply-To'] = reply_to
 	msg.set_content(body)
 

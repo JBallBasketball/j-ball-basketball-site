@@ -10,12 +10,13 @@
     <div class="container py-4 py-xl-5">
         <div class="row mb-5">
             <div class="col-md-8 col-xl-6 text-center mx-auto">
-                <h2>Event Photos</h2>
-                <p class="w-lg-50">See the highlights from previous J-Ball events!</p>
+                <h2>{{ content.photos.heading }}</h2>
+                <div class="w-lg-50">{{ content.photos.intro | markdown }}</div>
             </div>
         </div>
         {# Filled in by photos.js from /api/get-all-events/ (synced from Google Drive on the admin page) #}
-        <div class="row gy-4 row-cols-1 row-cols-md-2 row-cols-xl-3" id="photo-card-container"></div>
+        <div class="row gy-4 row-cols-1 row-cols-md-2 row-cols-xl-3" id="photo-card-container"
+             data-empty-message="{{ content.photos.empty_message }}"></div>
     </div>
 
     <template id="photo-card-template">

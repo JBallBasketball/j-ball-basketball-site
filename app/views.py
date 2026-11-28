@@ -1,8 +1,4 @@
-import os
-
 from flask import Blueprint, render_template, send_from_directory, redirect, request, current_app
-
-from app.auth import admin_required, current_admin
 
 views = Blueprint('views', __name__)
 
@@ -52,14 +48,3 @@ def signup():
 def merch():
 	return render_template("merch.html")
 
-
-@views.route('/admin/', methods=['GET'])
-@admin_required
-def admin():
-	drive_folder_url = "https://drive.google.com/drive/folders/"
-	return render_template(
-		"admin.html",
-		admin_email=current_admin(),
-		event_photos_folder_url=drive_folder_url + os.environ["EVENT_PHOTOS_FOLDER_ID"],
-		sponsors_folder_url=drive_folder_url + os.environ["SPONSORS_FOLDER_ID"],
-	)

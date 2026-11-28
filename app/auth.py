@@ -48,7 +48,7 @@ def admin_required(view):
 	def wrapper(*args, **kwargs):
 		if current_admin():
 			return view(*args, **kwargs)
-		if request.blueprint == 'api':
+		if request.path.startswith('/api/'):
 			return {"success": False, "error": "Not signed in"}, 401
 		return redirect(url_for('auth.login'))
 
@@ -58,7 +58,7 @@ def admin_required(view):
 @auth.route('/admin-login/', methods=['GET'])
 def login():
 	if current_admin():
-		return redirect(url_for('views.admin'))
+		return redirect(url_for('admin.dashboard'))
 	return render_template("admin-login.html", error=session.pop('login_error', None))
 
 
@@ -88,7 +88,7 @@ def google_callback():
 	session['admin_email'] = email
 	session['admin_login_time'] = time.time()
 	session.permanent = True
-	return redirect(url_for('views.admin'))
+	return redirect(url_for('admin.dashboard'))
 
 
 @auth.route('/admin-logout/', methods=['POST'])

@@ -1,0 +1,65 @@
+{#
+    Admin form controls, built from the fields in content_schema.py.
+    admin-editor.js reads them back by their data-field (the field key) and data-type attributes,
+    and gives every control an id for its label.
+#}
+
+{% macro render_field(field, value) %}
+<div class="admin-field mb-3" data-field-key="{{ field.key }}">
+    {% if field.type == 'checkbox' %}
+    <div class="form-check">
+        <input class="form-check-input" type="checkbox" data-field="{{ field.key }}" data-type="checkbox"{% if value %} checked{% endif %}>
+        <label class="form-check-label">{{ field.label }}</label>
+    </div>
+    {% elif field.type == 'list' %}
+    <label class="form-label fw-semibold">{{ field.label }}</label>
+    <div class="admin-list" data-field="{{ field.key }}" data-type="list" data-max-items="{{ field.max_items }}">
+        {% for item in value %}{{ render_item(field, item) }}{% endfor %}
+        <template>{{ render_item(field, none) }}</template>
+    </div>
+    <button class="btn btn-outline-primary btn-sm" type="button" data-list-add>Add {{ field.item_label }}</button>
+    {% else %}
+    <label class="form-label">{{ field.label }}{% if not field.required and field.type != 'image' %} <span class="text-muted small">(optional)</span>{% endif %}</label>
+    {% if field.type == 'markdown' %}
+    <textarea class="form-control" data-field="{{ field.key }}" data-type="markdown" maxlength="{{ field.max_length }}"
+              rows="{{ 8 if field.max_length >= 2000 else 4 if field.max_length >= 1000 else 2 }}">{{ value }}</textarea>
+    <button class="btn btn-link btn-sm px-0" type="button" data-markdown-preview>Show preview</button>
+    <div class="admin-markdown-preview border rounded p-3" hidden></div>
+    {% elif field.type == 'image' %}
+    <div class="d-flex flex-wrap align-items-center gap-3">
+        <img class="admin-image-preview rounded border" src="{{ image_url(value) }}" alt=""{% if not value %} hidden{% endif %}>
+        <div class="flex-grow-1">
+            <input type="hidden" data-field="{{ field.key }}" data-type="image" value="{{ value }}">
+            <input class="form-control form-control-sm" type="file" accept="image/*" data-image-input>
+            {% if not field.required %}
+            <button class="btn btn-link btn-sm px-0" type="button" data-image-remove{% if not value %} hidden{% endif %}>Remove photo</button>
+            {% endif %}
+            <div class="small text-muted" data-image-status></div>
+        </div>
+    </div>
+    {% else %}
+    <input class="form-control" type="{{ {'url': 'url', 'email': 'email'}.get(field.type, 'text') }}"
+           data-field="{{ field.key }}" data-type="{{ field.type }}" maxlength="{{ field.max_length }}"
+           value="{{ value | join(', ') if field.type == 'tags' else value }}">
+    {% endif %}
+    {% endif %}
+    {% if field.help %}<div class="form-text">{{ field.help }}</div>{% endif %}
+    <div class="invalid-feedback d-block" data-error hidden></div>
+</div>
+{% endmacro %}
+
+{# One card in a list, e.g. one tournament. item is none for the blank one that "Add" copies. #}
+{% macro render_item(field, item) %}
+{% set title_key = field.fields[0].key %}
+<div class="card mb-3 admin-list-item" data-item data-title-key="{{ title_key }}" data-new-title="New {{ field.item_label }}">
+    <div class="card-header d-flex flex-wrap align-items-center gap-2">
+        <span class="fw-semibold me-auto" data-item-title>{{ item[title_key] if item else 'New ' ~ field.item_label }}</span>
+        <button class="btn btn-outline-secondary btn-sm" type="button" data-item-move="-1" aria-label="Move up">&uarr;</button>
+        <button class="btn btn-outline-secondary btn-sm" type="button" data-item-move="1" aria-label="Move down">&darr;</button>
+        <button class="btn btn-outline-danger btn-sm" type="button" data-item-remove>Remove</button>
+    </div>
+    <div class="card-body">
+        {% for subfield in field.fields %}{{ render_field(subfield, item[subfield.key] if item else subfield.empty) }}{% endfor %}
+    </div>
+</div>
+{% endmacro %}

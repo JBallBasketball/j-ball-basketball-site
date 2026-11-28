@@ -15,6 +15,8 @@ GOOGLE_CLIENT_ID = environ.get('GOOGLE_OAUTH_CLIENT_ID')
 GOOGLE_CLIENT_SECRET = environ.get('GOOGLE_OAUTH_CLIENT_SECRET')
 ADMIN_EMAILS = environ.get('ADMIN_EMAILS', '')
 PERMANENT_SESSION_LIFETIME = timedelta(hours=8)
+# Biggest request body Flask accepts (Vercel's own limit is 4.5 MB). Admin image uploads are the largest.
+MAX_CONTENT_LENGTH = 5 * 1024 * 1024
 # Lax: the browser won't send the cookie with POSTs from other sites, which stops them from
 # pressing the admin buttons on a signed-in admin's behalf
 SESSION_COOKIE_SAMESITE = 'Lax'
@@ -24,7 +26,7 @@ SESSION_COOKIE_SECURE = bool(environ.get('VERCEL'))
 # Contact + merch form email (Gmail account + App Password: https://myaccount.google.com/apppasswords)
 MAIL_USERNAME = environ.get('MAIL_USERNAME')
 MAIL_APP_PASSWORD = environ.get('MAIL_APP_PASSWORD')
-MAIL_RECIPIENT = environ.get('MAIL_RECIPIENT', 'jballbasketball@gmail.com')
+# Where form emails go is an admin setting now; MAIL_RECIPIENT is only its default (see content.py)
 
 # Cloudflare Turnstile spam check on the contact form (https://dash.cloudflare.com/?to=/:account/turnstile)
 TURNSTILE_SITE_KEY = environ.get('TURNSTILE_SITE_KEY')

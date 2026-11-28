@@ -1,10 +1,17 @@
 {% extends "base.html" %}
 {% from "partials/icons.html" import icon %}
+{% from "partials/admin_fields.html" import render_field %}
 
-{% set admin_actions = [
+{% block title %}Admin | {{ content.home.site_name }}{% endblock %}
+
+{% block meta %}
+    <meta name="robots" content="noindex">
+{% endblock %}
+
+{% set sync_actions = [
     {
         "icon": "camera",
-        "title": "Update Event Photos",
+        "title": "Event Photos",
         "folder_url": event_photos_folder_url,
         "folder_text": "Update events and their photos from",
         "endpoint": "update-events",
@@ -12,48 +19,147 @@
     },
     {
         "icon": "handshake",
-        "title": "Update Sponsors",
+        "title": "Sponsors",
         "folder_url": sponsors_folder_url,
-        "folder_text": "Update sponsors photos from",
+        "folder_text": "Update sponsor logos from",
         "endpoint": "update-sponsors",
         "button": "Update Sponsors",
     },
 ] %}
 
-{% block meta %}
-    <meta name="robots" content="noindex">
-{% endblock %}
-
 {% block body %}
-    <section class="pt-4">
-        <div class="container d-flex flex-wrap justify-content-end align-items-center gap-3">
+<div class="container py-4 admin-page">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <h1 class="h2 mb-0">Admin</h1>
+        <div class="d-flex flex-wrap align-items-center gap-3">
             <span class="text-muted">Signed in as {{ admin_email }}</span>
             <form method="post" action="{{ url_for('auth.logout') }}">
                 <button class="btn btn-outline-secondary btn-sm" type="submit">Log out</button>
             </form>
         </div>
-    </section>
-    {% for action in admin_actions %}
-    <section class="pt-4">
-        <div class="container">
-            <div class="text-dark bg-light border rounded border-light shadow-sm d-flex flex-column justify-content-between flex-lg-row p-4 p-md-5">
+    </div>
+
+    {% if load_failed %}
+    <div class="alert alert-danger" role="alert">
+        The site content couldn't be loaded from the database, so editing is turned off for now (the public site
+        keeps working). Try reloading in a minute.
+    </div>
+    {% else %}
+    <ul class="nav nav-tabs admin-tabs" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link active" type="button" role="tab" data-bs-toggle="tab" data-bs-target="#tab-dashboard">Dashboard</button>
+        </li>
+        {% for section in sections %}
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" type="button" role="tab" data-bs-toggle="tab" data-bs-target="#tab-{{ section.key }}">
+                {{ section.title }}<span class="admin-unsaved-dot" title="Unsaved changes" hidden></span>
+            </button>
+        </li>
+        {% endfor %}
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" type="button" role="tab" data-bs-toggle="tab" data-bs-target="#tab-history">History</button>
+        </li>
+    </ul>
+
+    <div class="tab-content pt-4">
+        <div class="tab-pane fade show active" id="tab-dashboard" role="tabpanel">
+            <p>Edit the site's text, photos, and settings in the tabs above. Sponsor logos and event photos come
+                from Google Drive: add or remove files in the folder, then press its button here.</p>
+            {% for action in sync_actions %}
+            <div class="bg-light border rounded shadow-sm d-flex flex-column justify-content-between flex-lg-row p-4 mb-4">
                 <div class="pb-2 pb-lg-1">
-                    <div class="d-flex align-items-xl-center">
-                        {{ icon(action.icon, style="font-size: 40px; margin-right: 16px;") }}
-                        <h2 class="fw-bold d-xl-flex mb-2">{{ action.title }}</h2>
+                    <div class="d-flex align-items-center">
+                        {{ icon(action.icon, style="font-size: 32px; margin-right: 16px;") }}
+                        <h2 class="h3 fw-bold mb-0">{{ action.title }}</h2>
                     </div>
-                    <p class="mb-0">{{ action.folder_text }} <a href="{{ action.folder_url }}">this</a> Google Drive folder</p>
+                    <p class="mb-0 mt-2">{{ action.folder_text }} <a href="{{ action.folder_url }}" target="_blank" rel="noopener">this Google Drive folder</a>.</p>
                 </div>
                 <div class="d-flex justify-content-lg-end align-items-lg-center my-2">
                     <span class="spinner-border text-primary" role="status" hidden></span>
                     <button class="btn btn-primary fs-5 ms-2 px-4 py-2" type="button" data-admin-action="{{ action.endpoint }}">{{ action.button }}</button>
                 </div>
             </div>
+            {% endfor %}
         </div>
-    </section>
-    {% endfor %}
+
+        {% for section in sections %}
+        <div class="tab-pane fade" id="tab-{{ section.key }}" role="tabpanel">
+            <form class="admin-section-form" data-section="{{ section.key }}" data-title="{{ section.title }}" novalidate>
+                <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                    <h2 class="h3 mb-0 me-2">{{ section.title }}</h2>
+                    {% if section.key in customized %}
+                    <span class="badge text-bg-primary">Edited</span>
+                    {% else %}
+                    <span class="badge text-bg-secondary">Using defaults</span>
+                    {% endif %}
+                    {% if section.endpoint %}
+                    <a class="ms-auto" href="{{ url_for(section.endpoint) }}" target="_blank" rel="noopener">View page &nearr;</a>
+                    {% endif %}
+                </div>
+                {% if section.description %}<p class="text-muted">{{ section.description }}</p>{% endif %}
+                {% if section.key == 'settings' %}
+                <div class="alert alert-info">
+                    {% if service_account_email %}
+                    Share sheets and folders with <strong class="user-select-all">{{ service_account_email }}</strong>
+                    (Viewer access is enough). Saving checks that it can open them.
+                    {% else %}
+                    The Google service account isn't configured here, so sheets and folders can't be checked.
+                    {% endif %}
+                </div>
+                {% endif %}
+
+                {% for field in section.fields %}{{ render_field(field, editable[section.key][field.key]) }}{% endfor %}
+
+                <div class="admin-save-bar d-flex flex-wrap align-items-center gap-2 py-3 border-top bg-body">
+                    <button class="btn btn-primary px-4" type="submit">Save {{ section.title }}</button>
+                    {% if section.key in customized %}
+                    <button class="btn btn-outline-danger" type="button" data-reset-section>Reset to defaults</button>
+                    {% endif %}
+                    <div class="admin-form-status ms-2" role="status"></div>
+                </div>
+            </form>
+        </div>
+        {% endfor %}
+
+        <div class="tab-pane fade" id="tab-history" role="tabpanel">
+            <h2 class="h3">History</h2>
+            <p class="text-muted">Every save, newest first. Restoring puts that section back the way it was after
+                that save (and is itself added to the history, so it can be undone too).</p>
+            {% if history %}
+            <div class="table-responsive">
+                <table class="table align-middle">
+                    <thead>
+                        <tr><th scope="col">When</th><th scope="col">Section</th><th scope="col">What</th><th scope="col">Who</th><th scope="col"></th></tr>
+                    </thead>
+                    <tbody>
+                        {% for entry in history %}
+                        <tr>
+                            <td><time datetime="{{ entry.saved_at.isoformat() }}">{{ entry.saved_at.strftime('%Y-%m-%d %H:%M UTC') }}</time></td>
+                            <td>{{ entry.section_title }}</td>
+                            <td>{{ {'save': 'Saved', 'restore': 'Restored an older version', 'reset': 'Reset to defaults'}.get(entry.action, entry.action) }}</td>
+                            <td>{{ entry.saved_by }}</td>
+                            <td class="text-end">
+                                {% if entry.is_current %}
+                                <span class="text-muted small">Current</span>
+                                {% else %}
+                                <button class="btn btn-outline-secondary btn-sm" type="button" data-restore="{{ entry.id }}">Restore</button>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p>Nothing has been saved yet.</p>
+            {% endif %}
+        </div>
+    </div>
+    {% endif %}
+</div>
 {% endblock %}
 
 {% block scripts %}
     <script src="{{ url_for('static', filename='js/admin.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/admin-editor.js') }}"></script>
 {% endblock %}

@@ -106,15 +106,15 @@
     height: 220px;
 }
 
-/* Stand-in for items without a photo yet: the logo on a light background */
-.merch-placeholder {
+/* Stand-in for cards without a photo (merch items, tournaments): the logo on a light background */
+.image-placeholder {
     display: flex;
     justify-content: center;
     align-items: center;
     background: var(--bs-tertiary-bg);
 }
 
-.merch-placeholder img {
+.image-placeholder img {
     max-height: 60%;
     opacity: .6;
     /* The logo PNG has a white background; multiply makes the white disappear into the grey */
@@ -150,4 +150,40 @@
 
 .admin-login-form {
     margin: 20px;
+}
+
+.admin-page .tab-pane {
+    max-width: 900px;
+}
+
+/* Keeps the Save button in reach on long tabs like Signup and Merch */
+.admin-save-bar {
+    position: sticky;
+    bottom: 0;
+    z-index: 10;
+}
+
+.admin-image-preview {
+    max-width: 160px;
+    max-height: 110px;
+    object-fit: cover;
+}
+
+.admin-markdown-preview > :last-child {
+    margin-bottom: 0;
+}
+
+.admin-unsaved-dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    margin-left: 6px;
+    vertical-align: middle;
+    border-radius: 50%;
+    background: var(--bs-warning);
+}
+
+/* [hidden] loses to the display rule above otherwise */
+.admin-unsaved-dot[hidden] {
+    display: none;
 }

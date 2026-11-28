@@ -3,8 +3,7 @@ import re
 from flask import Blueprint, current_app, request
 
 import app.database as database
-from app.auth import admin_required
-from app import load_content
+from app.content import get_content, get_settings
 from app.mail import send_form_email
 from app.turnstile import verify_turnstile
 
@@ -15,12 +14,12 @@ EMAIL_PATTERN = re.compile(r'[^@\s]+@[^@\s]+\.[^@\s]+')
 
 @api.route('/standings-headers/')
 def get_standings_headers():
-	return database.get_standings_headers()
+	return database.get_standings_headers(get_settings()['standings_sheet'])
 
 
 @api.route('/standings-data/', methods=['GET'])
 def standings_data():
-	return database.get_standings_sheet_data()
+	return database.get_standings_sheet_data(get_settings()['standings_sheet'])
 
 
 @api.route("/get-all-events/", methods=['GET'])
@@ -95,7 +94,7 @@ def contact():
 def merch():
 	def build_email():
 		name, email = _require_sender()
-		items = {item['name']: item for item in load_content()['merch']['items']}
+		items = {item['name']: item for item in get_content()['merch']['items']}
 		item = items.get(request.form.get("item", ""))
 		size = request.form.get("size", "")
 		quantity = request.form.get("quantity", "")
@@ -117,16 +116,3 @@ def merch():
 
 	return _handle_form(build_email)
 
-
-@api.route("/update-events/", methods=['POST'])
-@admin_required
-def update_events():
-	database.update_events()
-	return {"success": True}, 200
-
-
-@api.route("/update-sponsors/", methods=['POST'])
-@admin_required
-def update_sponsors():
-	database.update_sponsors()
-	return {"success": True}, 200

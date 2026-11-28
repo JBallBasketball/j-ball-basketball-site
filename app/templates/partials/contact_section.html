@@ -4,8 +4,8 @@
     <div class="container position-relative">
         <div class="row mb-3">
             <div class="col-md-8 col-xl-6 text-center mx-auto">
-                <h2>Contact us</h2>
-                <p class="w-lg-50">If you have any questions, feel free to reach out through the following means:</p>
+                <h2>{{ contact.heading }}</h2>
+                <div class="w-lg-50">{{ contact.intro | markdown }}</div>
             </div>
         </div>
         <div class="row d-flex justify-content-center">
@@ -37,7 +37,8 @@
                 </div>
             </div>
             <div class="col-md-6 col-lg-5 col-xl-4">
-                <form class="p-3 p-xl-4 contact-form" action="{{ url_for('api.contact') }}" method="post">
+                <form class="p-3 p-xl-4 contact-form" action="{{ url_for('api.contact') }}" method="post"
+                      data-success-message="{{ contact.success_message }}">
                     <div class="mb-3"><input class="form-control" type="text" name="name" placeholder="Name" aria-label="Name" maxlength="200" required></div>
                     <div class="mb-3"><input class="form-control" type="email" name="email" placeholder="Email" aria-label="Email" maxlength="200" required></div>
                     <div class="mb-3"><textarea class="form-control" name="message" rows="6" placeholder="Message" aria-label="Message" maxlength="5000" required></textarea></div>

@@ -46,7 +46,7 @@ async function loadEvents() {
 
     if (events.length === 0) {
         const message = document.createElement('p');
-        message.innerText = 'No photos yet, check back later!';
+        message.innerText = photoCardContainer.dataset.emptyMessage;
         message.classList.add('text-center');
         photoCardContainer.appendChild(message);
         photoCardContainer.classList.add('d-flex', 'justify-content-center', 'align-items-center');

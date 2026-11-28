@@ -17,13 +17,16 @@ function updateSizes() {
     sizeSelect.required = sizes.length > 0;
 }
 
-itemSelect.addEventListener('change', updateSizes);
-// form.reset() after a successful send puts the item back to "Pick an item", so the sizes need resetting too
-itemSelect.form.addEventListener('reset', () => setTimeout(updateSizes));
+// The order form is left out when there are no items
+if (itemSelect) {
+    itemSelect.addEventListener('change', updateSizes);
+    // form.reset() after a successful send puts the item back to "Pick an item", so the sizes need resetting too
+    itemSelect.form.addEventListener('reset', () => setTimeout(updateSizes));
 
-for (const button of document.querySelectorAll('.merch-order-button')) {
-    button.addEventListener('click', () => {
-        itemSelect.value = button.dataset.item;
-        updateSizes();
-    });
+    for (const button of document.querySelectorAll('.merch-order-button')) {
+        button.addEventListener('click', () => {
+            itemSelect.value = button.dataset.item;
+            updateSizes();
+        });
+    }
 }

@@ -10,7 +10,6 @@ from pymongo.mongo_client import MongoClient
 from pymongo.server_api import ServerApi
 
 SCOPES = ['https://www.googleapis.com/auth/drive.readonly']
-STANDINGS_SHEET_KEY = "1Fz02ntmQ7oQdZPYXKBAR0wgjYWlAsw8qtnrAuO5A7Dk"
 
 
 # Connections are created on first use so the site can still render pages
@@ -28,24 +27,51 @@ def _drive_service():
 
 
 @cache
-def _standings_sheet():
-	return gspread.service_account_from_dict(_service_account_key()).open_by_key(STANDINGS_SHEET_KEY).sheet1
+def _gspread_client():
+	return gspread.service_account_from_dict(_service_account_key())
+
+
+# The sheet ID is an admin setting, so cache one worksheet per ID (a changed setting gets a fresh one)
+@cache
+def _standings_sheet(sheet_id):
+	return _gspread_client().open_by_key(sheet_id).sheet1
+
+
+def service_account_email():
+	"""The address sheets and Drive folders have to be shared with, or None if it isn't configured"""
+	try:
+		return _service_account_key()['client_email']
+	except (KeyError, ValueError):
+		return None
+
+
+def check_sheet_access(sheet_id):
+	"""Raises if the service account can't open the sheet"""
+	_gspread_client().open_by_key(sheet_id)
+
+
+def check_folder_access(folder_id):
+	"""Raises if the service account can't see the Drive folder"""
+	folder = _drive_service().files().get(fileId=folder_id, fields='mimeType').execute()
+	if folder['mimeType'] != 'application/vnd.google-apps.folder':
+		raise ValueError('Not a folder')
 
 
 @cache
 def _db():
 	mongodb_password = os.environ["MONGODB_PASSWORD"]
 	uri = f"mongodb+srv://jballbasketball:{mongodb_password}@jball.xrazc.mongodb.net/?retryWrites=true&w=majority&appName=JBall"
-	client = MongoClient(uri, server_api=ServerApi('1'))
+	# Fail fast instead of the 30 second default: every page reads its content from here
+	client = MongoClient(uri, server_api=ServerApi('1'), serverSelectionTimeoutMS=5000)
 	return client.jball
 
 
-def get_standings_headers():
-	return _standings_sheet().row_values(1)
+def get_standings_headers(sheet_id):
+	return _standings_sheet(sheet_id).row_values(1)
 
 
-def get_standings_sheet_data():
-	standings_sheet = _standings_sheet()
+def get_standings_sheet_data(sheet_id):
+	standings_sheet = _standings_sheet(sheet_id)
 	standings = standings_sheet.get_all_records()
 	standings_formulas = standings_sheet.get_all_records(
 		value_render_option=ValueRenderOption.formula,
@@ -73,11 +99,11 @@ def get_sponsors():
 	return sponsor_data
 
 
-def update_events():
+def update_events(folder_id):
 	service = _drive_service()
 	updated_events = []
 
-	query = f"'{os.environ["EVENT_PHOTOS_FOLDER_ID"]}' in parents"
+	query = f"'{folder_id}' in parents"
 	results = service.files().list(q=query, fields="files(id, name, mimeType)").execute()
 	event_folders = list(filter(lambda folder_data: folder_data["mimeType"] == "application/vnd.google-apps.folder",
 	                            results.get('files', [])))
@@ -106,8 +132,8 @@ def update_events():
 		events_db.insert_many(updated_events)
 
 
-def update_sponsors():
-	query = f"'{os.environ["SPONSORS_FOLDER_ID"]}' in parents"
+def update_sponsors(folder_id):
+	query = f"'{folder_id}' in parents"
 
 	results = _drive_service().files().list(q=query, fields="files(id, name, mimeType)").execute()
 	sponsor_photos = list(filter(lambda file_data: file_data["mimeType"].startswith("image/"),

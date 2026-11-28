@@ -1,7 +1,8 @@
 // Shows the J-Ball Google Calendar using FullCalendar
 
 const GOOGLE_CALENDAR_API_KEY = 'AIzaSyArpnXq7FTW0zC66yjkU29xkQSVNULGZK4';
-const GOOGLE_CALENDAR_ID = '83a5402b35c85f1fb47a597373e1bbac4d77ca93a679fbfc00cba9f7bd65e0a7@group.calendar.google.com';
+// Set on the admin page's Settings tab
+const GOOGLE_CALENDAR_ID = document.getElementById('calendar').dataset.calendarId;
 
 const SEASON_VIEW = 'seasonView';
 

@@ -1,17 +1,8 @@
 import datetime
-from pathlib import Path
 
-import yaml
 from dotenv import load_dotenv
 from flask import Flask, request
 from werkzeug.middleware.proxy_fix import ProxyFix
-
-CONTENT_FILE = Path(__file__).parent / 'content.yaml'
-
-
-def load_content():
-	with open(CONTENT_FILE) as fp:
-		return yaml.safe_load(fp)
 
 
 def create_app():
@@ -24,13 +15,17 @@ def create_app():
 	# Vercel's X-Forwarded-Proto header, so links it builds (like the Google sign-in callback) use https://
 	app.wsgi_app = ProxyFix(app.wsgi_app, x_proto=1)
 
-	content = load_content()
+	from .content import get_content
+	from .formatting import image_url, render_markdown
+
+	app.add_template_filter(render_markdown, 'markdown')
+	app.add_template_global(image_url)
 
 	@app.context_processor
 	def inject_globals():
-		# Re-read content.yaml on every request while developing so edits show up on refresh
 		return {
-			'content': load_content() if app.debug else content,
+			# Admin-edited content (content.yaml + saved changes), as content.<section>.<field>
+			'content': get_content(),
 			'current_year': datetime.date.today().year,
 		}
 
@@ -39,7 +34,7 @@ def create_app():
 		# Staging (and local) shouldn't show up in search results at all, and neither should the admin pages.
 		# This header is what actually keeps a page out of Google; robots.txt only stops crawling, which would
 		# hide this header from Google, so robots.txt deliberately doesn't block these pages.
-		if not app.config['IS_PRODUCTION'] or request.blueprint == 'auth' or request.endpoint == 'views.admin':
+		if not app.config['IS_PRODUCTION'] or request.blueprint in ('auth', 'admin'):
 			response.headers['X-Robots-Tag'] = 'noindex, nofollow'
 		return response
 
@@ -52,6 +47,9 @@ def create_app():
 
 		from .api import api
 		app.register_blueprint(api, url_prefix='/api/')
+
+		from .admin import admin
+		app.register_blueprint(admin, url_prefix='/')
 
 		app.register_blueprint(auth, url_prefix='/')
 
