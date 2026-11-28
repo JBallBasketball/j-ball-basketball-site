@@ -59,10 +59,9 @@ def check_folder_access(folder_id):
 
 @cache
 def _db():
-	mongodb_password = os.environ["MONGODB_PASSWORD"]
-	uri = f"mongodb+srv://jballbasketball:{mongodb_password}@jball.xrazc.mongodb.net/?retryWrites=true&w=majority&appName=JBall"
+	# The full connection string (user, password, cluster) is in MONGODB_URI. The database name stays here.
 	# Fail fast instead of the 30 second default: every page reads its content from here
-	client = MongoClient(uri, server_api=ServerApi('1'), serverSelectionTimeoutMS=5000)
+	client = MongoClient(os.environ["MONGODB_URI"], server_api=ServerApi('1'), serverSelectionTimeoutMS=5000)
 	return client.jball
 
 
